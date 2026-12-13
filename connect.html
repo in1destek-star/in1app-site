@@ -212,10 +212,13 @@
   el('denemeGir').textContent = N.denemeGir;
 
   // İzin kutuları: hepsi KAPALI doğar (uygulamadaki kural — izin bağlantı başına ve kapalı gelir).
-  function izinKutulari(kap, onEk) {
+  // isaretli: deneme hesabının kutuları İŞARETLİ gelir (13 Aralık 2026 — ilk denemede kutular boş kaldı, Claude "izinler
+  // kapalı" dedi; inceleyici aynı tuzağa düşmesin). Gerçek kullanıcının kutuları kapalı doğar.
+  function izinKutulari(kap, onEk, isaretli) {
     for (var n = 0; n < IZIN_SIRASI.length; n++) {
       var li = document.createElement('li'), etiket = document.createElement('label'), kutu = document.createElement('input');
       kutu.type = 'checkbox'; kutu.value = IZIN_SIRASI[n]; kutu.id = onEk + IZIN_SIRASI[n];
+      kutu.checked = !!isaretli;
       etiket.appendChild(kutu); etiket.appendChild(document.createTextNode(IZIN[IZIN_SIRASI[n]] || IZIN_SIRASI[n]));
       li.appendChild(etiket); kap.appendChild(li);
     }
@@ -226,7 +229,7 @@
     return liste;
   }
   izinKutulari(el('izinler'), 'i_');
-  izinKutulari(el('denemeIzinleri'), 'd_');
+  izinKutulari(el('denemeIzinleri'), 'd_', true);
 
   function bitir(metin) {
     el('bekleme').hidden = true;
