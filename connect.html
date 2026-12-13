@@ -10,9 +10,17 @@
   KENDİ YZ'Nİ BAĞLA — ONAY SAYFASI (11 Kasım 2026). Kullanıcının yapay zekâsı (Claude, ChatGPT…) In1'e bağlanırken
   tarayıcının geldiği sayfa. Sunucu işlevi (yz-priz) HTML sunamadığı için burada, sitede durur:
   in1app.net/connect (13 Aralık 2026'da gizlilik sitesinden kendi alan adımıza taşındı; sunucuya mcp.in1app.net'ten sorar).
-  NE YAPAR: bağlantı isteğinin kodunu gösterir ve onayı bekler. Kullanıcı kodu In1'in İÇİNDE (YZ antrenör › Kendi
-  YZ'ni bağla) yazıp izin verir; sayfa bunu yoklayarak öğrenir ve yapay zekâya geri döner. Bu sayfada giriş yapılmaz,
-  hiçbir şey yazılmaz, çerez yok, dış kaynak yok.
+  NE YAPAR: bağlanmak isteyeni söyler, onayı alır ve yapay zekâya geri döner. ÜÇ YOL (13 Aralık 2026, Ali Emre: "A olsun" —
+  sayfada giriş; Claude / ChatGPT uygulama listesi incelemesi):
+    1) SAYFADA GİRİŞ: "Google ile devam et" → Supabase girişi → neleri görebileceği işaretlenir → "İzin ver"
+       (dis_yz_istek_onayla_izinli). Oturum YALNIZ bu sayfanın belleğinde durur (çerez / depo yok), iş bitince kapatılır.
+       Apple ile giriş web'de kurulu değil: Apple ile kaydolan uygulamadaki kod yolunu kullanır.
+    2) UYGULAMADAKİ KOD: kullanıcı kodu In1'in İÇİNDE (YZ antrenör › Kendi YZ'ni bağla) yazıp izin verir.
+    3) DENEME HESABI: inceleyici kullanıcı adı + şifre yazar (sunucu: yz-priz /deneme-giris; şifre işlevin sırrı).
+  Üç yolda da sayfa onayı yoklayarak öğrenir (/istek). Dış kaynak (betik, yazı tipi) yok; konuştuğu iki yer kendi
+  sunucumuz (mcp.in1app.net) ve Supabase (giriş + onay kapısı). Buradaki anahtar uygulamanın içindeki AÇIK anahtardır.
+  YENİ YAZILAR 13 Aralık'ta yalnız İngilizce + Türkçe (YENI); öbür diller İngilizceye düşer — herkese açılmadan çevrilir.
+  İzin adları uygulamadaki adların aynısı (YzMetinleri*.kt › mektupAdi, 25 dil).
   KAYNAK: projectc/site/connect.html — yayındaki kopya buradan yüklenir. Sunucu tarafı: supabase/functions/yz-priz/giris.ts.
   DİL: uygulamanın 25 dili (14 Kasım 2026); tarayıcının dil sırasındaki ilk tanınan dil, yoksa İngilizce.
 -->
@@ -36,6 +44,20 @@
   [dir="rtl"] .uyari { border-right-color: #bf8700; }
   .kod { direction: ltr; }
   [hidden] { display: none !important; }
+  .dugme { display: block; width: 100%; box-sizing: border-box; padding: 13px 16px; margin: 10px 0; font: inherit; font-weight: 600; border-radius: 8px; border: 1px solid #d0d7de; background: #fff; color: #1f2328; cursor: pointer; }
+  .dugme.ana { background: #1f2328; border-color: #1f2328; color: #fff; }
+  .dugme:disabled { opacity: 0.55; cursor: default; }
+  .izinler { margin: 12px 0 16px; padding: 0; list-style: none; }
+  .izinler li { margin: 0; }
+  .izinler label { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #eaeef2; cursor: pointer; }
+  .izinler input { width: 20px; height: 20px; flex: none; }
+  .kimlik { color: #57606a; font-size: 0.95rem; margin: 0 0 10px; }
+  .not { color: #57606a; font-size: 0.92rem; margin: 6px 0 0; }
+  .sonuc { font-weight: 600; margin: 12px 0; }
+  details { margin: 22px 0 0; border-top: 1px solid #eaeef2; padding-top: 14px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details.kucuk summary { font-weight: 400; color: #57606a; font-size: 0.92rem; }
+  .alan { display: block; width: 100%; box-sizing: border-box; padding: 11px 12px; margin: 8px 0; font: inherit; border: 1px solid #d0d7de; border-radius: 8px; }
   @media (max-width: 420px) { .kod { font-size: 1.8rem; } h1 { font-size: 1.4rem; } }
 </style>
 </head>
@@ -44,15 +66,44 @@
 
 <div id="bekleme" hidden>
   <p class="kim" id="kim"></p>
-  <ol>
-    <li id="adim1"></li>
-    <li id="adim2"></li>
-    <li id="adim3"></li>
-  </ol>
-  <div class="kod" id="kod" aria-live="polite"></div>
-  <p class="sure" id="sure"></p>
-  <div class="kutu uyari" id="uyari"></div>
-  <div class="kutu" id="bilgi"></div>
+
+  <div id="girisBolumu">
+    <button class="dugme ana" id="google" type="button"></button>
+    <p class="not" id="appleNotu"></p>
+  </div>
+
+  <div id="onayBolumu" hidden>
+    <p class="kimlik" id="kimlik"></p>
+    <p id="izinSorusu"></p>
+    <ul class="izinler" id="izinler"></ul>
+    <p class="not" id="izinNotu"></p>
+    <button class="dugme ana" id="izinVer" type="button"></button>
+    <button class="dugme" id="reddet" type="button"></button>
+  </div>
+
+  <p class="sonuc" id="sonuc" role="status" aria-live="polite"></p>
+  <details id="kodYolu">
+    <summary id="kodYoluBasligi"></summary>
+    <ol>
+      <li id="adim1"></li>
+      <li id="adim2"></li>
+      <li id="adim3"></li>
+    </ol>
+    <div class="kod" id="kod" aria-live="polite"></div>
+    <p class="sure" id="sure"></p>
+    <div class="kutu uyari" id="uyari"></div>
+    <div class="kutu" id="bilgi"></div>
+  </details>
+
+  <details class="kucuk" id="denemeYolu">
+    <summary id="denemeBasligi"></summary>
+    <form id="denemeFormu">
+      <input class="alan" id="denemeAdi" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="200">
+      <input class="alan" id="denemeSifresi" type="password" autocomplete="current-password" maxlength="200">
+      <ul class="izinler" id="denemeIzinleri"></ul>
+      <button class="dugme" id="denemeGir" type="submit"></button>
+    </form>
+  </details>
 </div>
 
 <p class="durum" id="durum" role="status" aria-live="polite"></p>
@@ -64,6 +115,18 @@
 (function () {
   'use strict';
   var PRIZ = 'https://mcp.in1app.net';
+  // Supabase: giriş (Google) ve onay kapısı. Anahtar uygulamanın içindeki AÇIK anahtar (gizli değil; yetkiyi oturum verir).
+  var SUPA = 'https://effelrtpkwsiqnqbkwha.supabase.co';
+  var ACIK_ANAHTAR = 'sb_publishable_-Wgo9jDTvtoHRRq5nv3Qhw_NfLS4dTA';
+  var SAYFA = 'https://in1app.net/connect';
+  // Onay anında işaretlenen izinler — sıra uygulamadaki İzinler sayfasının sırası; adlar oradaki adlar.
+  var IZIN_SIRASI = ['BESLENME', 'ANTRENMAN', 'OLCULER', 'MAKRO', 'TARIFLER', 'BESINLER', 'KAS', 'HAREKETLER'];
+  var IZIN_ADLARI = {"tr": {"BESLENME": "Beslenme bilgilerim", "ANTRENMAN": "Antrenman özetlerim", "OLCULER": "Vücut ölçülerim", "MAKRO": "Makro takibim", "TARIFLER": "Tariflerim", "BESINLER": "Kendi besinlerim", "KAS": "Kas dağılımım", "HAREKETLER": "Hareketlerim (ağırlık, tekrar, tonaj)"}, "en": {"BESLENME": "My nutrition info", "ANTRENMAN": "My workout summaries", "OLCULER": "My body measurements", "MAKRO": "My macro tracking", "TARIFLER": "My recipes", "BESINLER": "My own foods", "KAS": "My muscle split", "HAREKETLER": "My exercises (weight, reps, volume)"}, "ar": {"BESLENME": "معلوماتي الغذائية", "ANTRENMAN": "ملخصات حصصي التدريبية", "OLCULER": "قياسات جسمي", "MAKRO": "متابعتي للماكروز", "TARIFLER": "وصفاتي", "BESINLER": "أطعمتي الخاصة", "KAS": "توزيع الحمل على عضلاتي", "HAREKETLER": "تماريني (الوزن، التكرارات، الحجم)"}, "bg": {"BESLENME": "Моята хранителна информация", "ANTRENMAN": "Моите обобщения на тренировките", "OLCULER": "Моите телесни измервания", "MAKRO": "Моето проследяване на макроси", "TARIFLER": "Моите рецепти", "BESINLER": "Моите собствени храни", "KAS": "Моето разпределение по мускули", "HAREKETLER": "Моите упражнения (тежест, повторения, обем)"}, "pt-br": {"BESLENME": "Minhas informações de nutrição", "ANTRENMAN": "Meus resumos dos treinos", "OLCULER": "Minhas medidas corporais", "MAKRO": "Meu acompanhamento de macros", "TARIFLER": "Minhas receitas", "BESINLER": "Meus próprios alimentos", "KAS": "Minha distribuição muscular", "HAREKETLER": "Meus exercícios (peso, reps, volume)"}, "cs": {"BESLENME": "Moje informace o výživě", "ANTRENMAN": "Moje souhrny tréninků", "OLCULER": "Moje tělesné míry", "MAKRO": "Moje sledování maker", "TARIFLER": "Moje recepty", "BESINLER": "Moje vlastní potraviny", "KAS": "Moje rozložení zátěže svalů", "HAREKETLER": "Moje cviky (váha, opakování, objem)"}, "de": {"BESLENME": "Meine Ernährungsinfos", "ANTRENMAN": "Meine Trainingsübersichten", "OLCULER": "Meine Körpermaße", "MAKRO": "Mein Makro-Tracking", "TARIFLER": "Meine Rezepte", "BESINLER": "Meine eigenen Lebensmittel", "KAS": "Meine Muskelverteilung", "HAREKETLER": "Meine Übungen (Gewicht, Wdh., Volumen)"}, "el": {"BESLENME": "Οι πληροφορίες διατροφής μου", "ANTRENMAN": "Οι συνόψεις των προπονήσεών μου", "OLCULER": "Οι σωματικές μου μετρήσεις", "MAKRO": "Η παρακολούθηση των μακροθρεπτικών μου", "TARIFLER": "Οι συνταγές μου", "BESINLER": "Τα δικά μου τρόφιμα", "KAS": "Η κατανομή των μυών μου", "HAREKETLER": "Οι ασκήσεις μου (βάρος, επαναλήψεις, όγκος)"}, "es": {"BESLENME": "Mi información de nutrición", "ANTRENMAN": "Mis resúmenes de sesiones", "OLCULER": "Mis medidas corporales", "MAKRO": "Mi seguimiento de macros", "TARIFLER": "Mis recetas", "BESINLER": "Mis propios alimentos", "KAS": "Mi distribución muscular", "HAREKETLER": "Mis ejercicios (carga, reps, volumen)"}, "fr": {"BESLENME": "Mes infos nutrition", "ANTRENMAN": "Mes résumés de séances", "OLCULER": "Mes mensurations", "MAKRO": "Mon suivi des macros", "TARIFLER": "Mes recettes", "BESINLER": "Mes propres aliments", "KAS": "Ma répartition musculaire", "HAREKETLER": "Mes exercices (charge, réps, volume)"}, "hr": {"BESLENME": "Moji podaci o prehrani", "ANTRENMAN": "Moji sažeci treninga", "OLCULER": "Moje tjelesne mjere", "MAKRO": "Moje praćenje makronutrijenata", "TARIFLER": "Moji recepti", "BESINLER": "Moje vlastite namirnice", "KAS": "Moja raspodjela opterećenja mišića", "HAREKETLER": "Moje vježbe (težina, ponavljanja, volumen)"}, "hu": {"BESLENME": "Táplálkozási adataim", "ANTRENMAN": "Edzésösszefoglalóim", "OLCULER": "Testméreteim", "MAKRO": "Makrókövetésem", "TARIFLER": "Receptjeim", "BESINLER": "Saját ételeim", "KAS": "Izomterhelésem megoszlása", "HAREKETLER": "Gyakorlataim (súly, ismétlés, volumen)"}, "id": {"BESLENME": "Info nutrisi saya", "ANTRENMAN": "Ringkasan latihan saya", "OLCULER": "Ukuran tubuh saya", "MAKRO": "Pelacakan makro saya", "TARIFLER": "Resep saya", "BESINLER": "Makanan saya sendiri", "KAS": "Sebaran otot saya", "HAREKETLER": "Gerakan saya (beban, repetisi, volume)"}, "it": {"BESLENME": "Le mie info nutrizionali", "ANTRENMAN": "I riepiloghi delle mie sessioni", "OLCULER": "Le mie misure corporee", "MAKRO": "Il mio monitoraggio dei macro", "TARIFLER": "Le mie ricette", "BESINLER": "I miei alimenti", "KAS": "La mia distribuzione muscolare", "HAREKETLER": "I miei esercizi (carico, rip., volume)"}, "ja": {"BESLENME": "自分の栄養情報", "ANTRENMAN": "トレーニングのまとめ", "OLCULER": "身体の測定データ", "MAKRO": "マクロ記録", "TARIFLER": "マイレシピ", "BESINLER": "自分で追加した食品", "KAS": "筋肉別の負荷配分", "HAREKETLER": "種目の記録（重量、回数、ボリューム）"}, "ko": {"BESLENME": "내 영양 정보", "ANTRENMAN": "운동 요약", "OLCULER": "신체 측정 기록", "MAKRO": "매크로 기록", "TARIFLER": "내 레시피", "BESINLER": "직접 추가한 식품", "KAS": "근육별 운동 분포", "HAREKETLER": "종목 기록(무게, 횟수, 볼륨)"}, "pl": {"BESLENME": "Moje dane żywieniowe", "ANTRENMAN": "Moje podsumowania treningów", "OLCULER": "Moje pomiary ciała", "MAKRO": "Moje śledzenie makro", "TARIFLER": "Moje przepisy", "BESINLER": "Moje własne produkty", "KAS": "Mój rozkład pracy mięśni", "HAREKETLER": "Moje ćwiczenia (ciężar, powtórzenia, objętość)"}, "pt": {"BESLENME": "As minhas informações de nutrição", "ANTRENMAN": "Os meus resumos das sessões", "OLCULER": "As minhas medidas corporais", "MAKRO": "O meu registo de macros", "TARIFLER": "As minhas receitas", "BESINLER": "Os meus próprios alimentos", "KAS": "A minha distribuição muscular", "HAREKETLER": "Os meus exercícios (peso, reps, volume)"}, "ro": {"BESLENME": "Informațiile mele de nutriție", "ANTRENMAN": "Rezumatele antrenamentelor mele", "OLCULER": "Măsurătorile mele corporale", "MAKRO": "Urmărirea macronutrienților mei", "TARIFLER": "Rețetele mele", "BESINLER": "Alimentele mele proprii", "KAS": "Distribuția mea musculară", "HAREKETLER": "Exercițiile mele (greutate, repetări, volum)"}, "ru": {"BESLENME": "Мои данные о питании", "ANTRENMAN": "Мои сводки тренировок", "OLCULER": "Мои замеры тела", "MAKRO": "Мой учёт БЖУ", "TARIFLER": "Мои рецепты", "BESINLER": "Мои собственные продукты", "KAS": "Моё распределение нагрузки по мышцам", "HAREKETLER": "Мои упражнения (вес, повторы, объём)"}, "sq": {"BESLENME": "Të dhënat e mia të ushqyerjes", "ANTRENMAN": "Përmbledhjet e stërvitjeve të mia", "OLCULER": "Matjet e mia të trupit", "MAKRO": "Ndjekja ime e makrove", "TARIFLER": "Recetat e mia", "BESINLER": "Ushqimet e mia vetjake", "KAS": "Shpërndarja e muskujve të mi", "HAREKETLER": "Ushtrimet e mia (pesha, përsëritje, vëllim)"}, "sr": {"BESLENME": "Моји подаци о исхрани", "ANTRENMAN": "Моји резимеи тренинга", "OLCULER": "Моје телесне мере", "MAKRO": "Моје праћење макроа", "TARIFLER": "Моји рецепти", "BESINLER": "Моје сопствене намирнице", "KAS": "Моја расподела оптерећења мишића", "HAREKETLER": "Моје вежбе (тежина, понављања, волумен)"}, "sr-latn": {"BESLENME": "Moji podaci o ishrani", "ANTRENMAN": "Moji rezimei treninga", "OLCULER": "Moje telesne mere", "MAKRO": "Moje praćenje makroa", "TARIFLER": "Moji recepti", "BESINLER": "Moje sopstvene namirnice", "KAS": "Moja raspodela opterećenja mišića", "HAREKETLER": "Moje vežbe (težina, ponavljanja, volumen)"}, "uk": {"BESLENME": "Мої дані про харчування", "ANTRENMAN": "Мої підсумки тренувань", "OLCULER": "Мої заміри тіла", "MAKRO": "Мій облік БЖВ", "TARIFLER": "Мої рецепти", "BESINLER": "Мої власні продукти", "KAS": "Мій розподіл навантаження за м’язами", "HAREKETLER": "Мої вправи (вага, повтори, обсяг)"}, "zh": {"BESLENME": "我的營養資訊", "ANTRENMAN": "我的訓練摘要", "OLCULER": "我的身體測量", "MAKRO": "我的營養追蹤", "TARIFLER": "我的食譜", "BESINLER": "我的自訂食物", "KAS": "我的肌群訓練分布", "HAREKETLER": "我的動作（重量、次數、訓練量）"}};
+  // 13 Aralık 2026'nın yeni yazıları: İngilizce + Türkçe; öbür diller İngilizceye düşer (herkese açılmadan çevrilir).
+  var YENI = {
+    "en": {"google": "Continue with Google", "appleNotu": "Signed up with Apple? Use the In1 app option below.", "kimlik": "Signed in as {e}", "izinSorusu": "What can this AI see?", "izinNotu": "Everything is off unless you tick it. You can change this later in the In1 app.", "izinVer": "Allow", "reddet": "Don't allow", "kodYolu": "Use the In1 app instead", "denemeBasligi": "Test account sign-in", "denemeAdi": "Username", "denemeSifresi": "Password", "denemeGir": "Sign in and allow", "bekle": "One moment…", "verildi": "Allowed. Going back…", "girisOlmadi": "Sign-in didn't work. Try again.", "premiumYok": "Connecting an AI needs In1 Premium. You can get it in the In1 app.", "kapali": "This isn't available for your account yet.", "dolu": "This account already has five connected AIs. Disconnect one in the In1 app first.", "olmadi": "That didn't work. Try again.", "yanlis": "Wrong username or password.", "cokDeneme": "Too many attempts. Try again in a few minutes.", "denemeKapali": "Test sign-in isn't available right now."},
+    "tr": {"google": "Google ile devam et", "appleNotu": "Apple ile mi kaydoldun? Aşağıdaki In1 uygulaması yolunu kullan.", "kimlik": "{e} olarak girdin", "izinSorusu": "Bu yapay zekâ neleri görebilsin?", "izinNotu": "İşaretlemediğin hiçbir şey açılmaz. Sonradan In1 uygulamasından değiştirebilirsin.", "izinVer": "İzin ver", "reddet": "İzin verme", "kodYolu": "Bunun yerine In1 uygulamasını kullan", "denemeBasligi": "Deneme hesabıyla giriş", "denemeAdi": "Kullanıcı adı", "denemeSifresi": "Şifre", "denemeGir": "Gir ve izin ver", "bekle": "Bir saniye…", "verildi": "İzin verildi. Geri dönülüyor…", "girisOlmadi": "Giriş yapılamadı. Yeniden dene.", "premiumYok": "Yapay zekâ bağlamak In1 Premium ister. In1 uygulamasından alabilirsin.", "kapali": "Bu özellik hesabında henüz açık değil.", "dolu": "Bu hesaba zaten beş yapay zekâ bağlı. Önce In1 uygulamasından birinin bağlantısını kes.", "olmadi": "Olmadı. Yeniden dene.", "yanlis": "Kullanıcı adı ya da şifre yanlış.", "cokDeneme": "Çok fazla deneme. Birkaç dakika sonra yeniden dene.", "denemeKapali": "Deneme girişi şu an kullanılamıyor."}
+  };
   var DILLER = {
     "tr": {"baslik": "In1'e bağlan", "bilgisayar": "Bu bilgisayardaki bir uygulama", "istiyor": "{k}, In1 hesabına bağlanmak istiyor.", "adim1": "Telefonunda In1'i aç.", "adim2": "YZ antrenör'de yapay zekânın adına, sonra Nasıl bağlanır'a bas.", "adim3": "Aşağıdaki kodu yaz ve izin ver.", "sure": "Kod {s} daha geçerli. İzin verince bu sayfa kendiliğinden geri döner.", "uyari": "Bu sayfayı sen açmadıysan kodu hiçbir yere yazma. In1 bu kodu senden mesajla ya da telefonla istemez.", "bilgi": "Bağlanan yapay zekâ hareket ve besin listesini görür; sana program, tarif, beslenme planı ve makro hedefi önerisi bırakır. Kayıtlarını değiştiremez; öneri, sen uygulamada eklemeden hiçbir şeye dönüşmez. Yalnız senin uygulamada bu bağlantıya ayrıca izin verdiğin bilgileri okur (beslenme bilgilerin, antrenman özetlerin, vücut ölçülerin, makro takibin, tariflerin, kendi besinlerin, kas dağılımın, hareketlerin, cinsiyet-yaş-boy-kilo, hedef-deneyim-yer-aletlerin, ağrı ve sakatlık bilgin — her biri ayrı anahtar, hepsi kapalı başlar). Bağlantıyı uygulamadan dilediğin an kesebilirsin. Premium gerekir.", "donuyor": "Tamam. Yapay zekâna geri dönülüyor…", "sureDoldu": "Kodun süresi doldu. Yapay zekânda In1 bağlantısını yeniden başlat.", "bitti": "Bu bağlantı isteği tamamlandı. Sayfayı kapatabilirsin.", "yok": "Bağlantı isteği bulunamadı ya da süresi doldu. Yapay zekânda In1 bağlantısını yeniden başlat.", "hata": "Bu bağlantı isteği açılamadı. In1 şimdilik yalnız Claude ve ChatGPT ile bağlanır.", "agYok": "Sunucuya ulaşılamıyor, yeniden deneniyor…", "gizlilik": "Gizlilik Politikası"},
     "en": {"baslik": "Connect to In1", "bilgisayar": "An app on this computer", "istiyor": "{k} wants to connect to your In1 account.", "adim1": "Open In1 on your phone.", "adim2": "In AI coach, tap your AI's name, then How to connect.", "adim3": "Enter the code below and allow.", "sure": "The code is valid for {s}. This page returns on its own once you allow.", "uyari": "If you didn't open this page yourself, don't enter the code anywhere. In1 never asks for this code by message or phone.", "bilgi": "The connected AI can see the exercise and food lists and leave you program, recipe, meal plan and macro target suggestions. It can't change your records; a suggestion becomes nothing until you add it in the app. It only reads the info you separately allow for this connection in the app (nutrition info, workout summaries, body measurements, macro tracking, recipes, own foods, muscle split, exercise history, sex-age-height-weight, goal-experience-place-equipment, pain and injury info: each its own switch, all off at first). You can disconnect in the app at any time. Premium is required.", "donuyor": "Done. Returning to your AI…", "sureDoldu": "The code has expired. Start the In1 connection again in your AI.", "bitti": "This connection request is complete. You can close this page.", "yok": "The connection request was not found or has expired. Start the In1 connection again in your AI.", "hata": "This connection request could not be opened. For now In1 connects only with Claude and ChatGPT.", "agYok": "Can't reach the server, retrying…", "gizlilik": "Privacy Policy"},
@@ -120,6 +183,8 @@
     gizlilikAdresi: DIL === 'tr' ? 'https://in1destek-star.github.io/in1-gizlilik/' : 'https://in1destek-star.github.io/in1-gizlilik/en/'
   };
 
+  var N = YENI[DIL] || YENI.en;
+  var IZIN = IZIN_ADLARI[DIL] || IZIN_ADLARI.en;
   var el = function (id) { return document.getElementById(id); };
   document.documentElement.lang = { pt: 'pt-PT', 'pt-br': 'pt-BR', sr: 'sr-Cyrl', 'sr-latn': 'sr-Latn', zh: 'zh-Hant' }[DIL] || DIL;
   if (DIL === 'ar') document.documentElement.dir = 'rtl';
@@ -132,6 +197,36 @@
   el('bilgi').textContent = M.bilgi;
   el('gizlilik').textContent = M.gizlilik;
   el('gizlilik').href = M.gizlilikAdresi;
+  el('google').textContent = N.google;
+  el('appleNotu').textContent = N.appleNotu;
+  el('izinSorusu').textContent = N.izinSorusu;
+  el('izinNotu').textContent = N.izinNotu;
+  el('izinVer').textContent = N.izinVer;
+  el('reddet').textContent = N.reddet;
+  el('kodYoluBasligi').textContent = N.kodYolu;
+  el('denemeBasligi').textContent = N.denemeBasligi;
+  el('denemeAdi').placeholder = N.denemeAdi;
+  el('denemeAdi').setAttribute('aria-label', N.denemeAdi);
+  el('denemeSifresi').placeholder = N.denemeSifresi;
+  el('denemeSifresi').setAttribute('aria-label', N.denemeSifresi);
+  el('denemeGir').textContent = N.denemeGir;
+
+  // İzin kutuları: hepsi KAPALI doğar (uygulamadaki kural — izin bağlantı başına ve kapalı gelir).
+  function izinKutulari(kap, onEk) {
+    for (var n = 0; n < IZIN_SIRASI.length; n++) {
+      var li = document.createElement('li'), etiket = document.createElement('label'), kutu = document.createElement('input');
+      kutu.type = 'checkbox'; kutu.value = IZIN_SIRASI[n]; kutu.id = onEk + IZIN_SIRASI[n];
+      etiket.appendChild(kutu); etiket.appendChild(document.createTextNode(IZIN[IZIN_SIRASI[n]] || IZIN_SIRASI[n]));
+      li.appendChild(etiket); kap.appendChild(li);
+    }
+  }
+  function isaretliler(kap) {
+    var kutular = kap.querySelectorAll('input[type=checkbox]'), liste = [];
+    for (var n = 0; n < kutular.length; n++) if (kutular[n].checked) liste.push(kutular[n].value);
+    return liste;
+  }
+  izinKutulari(el('izinler'), 'i_');
+  izinKutulari(el('denemeIzinleri'), 'd_');
 
   function bitir(metin) {
     el('bekleme').hidden = true;
@@ -147,6 +242,16 @@
   var istek = null;
   var durdu = false;
   if (parca.indexOf('i=') === 0) istek = parca.slice(2);
+  // SUPABASE'DEN DÖNÜŞ (Google girişi): oturum anahtarı adresin # kısmında gelir; alınır alınmaz adres çubuğundan silinir
+  // (aşağıda) ve YALNIZ bu değişkende durur — depoya, çereze yazılmaz. Sayfa yenilenirse giriş yeniden yapılır.
+  var oturum = null;
+  var girisHatasi = false;
+  if (parca.indexOf('access_token=') >= 0) {
+    var es = /(?:^|&)access_token=([A-Za-z0-9._-]+)/.exec(parca);
+    if (es) oturum = es[1];
+  } else if (parca.indexOf('error=') === 0 || parca.indexOf('error_description=') >= 0) {
+    girisHatasi = true;
+  }
   if (parca) { try { history.replaceState(null, '', location.pathname); } catch (e) { /* önemli değil */ } }
   if (istek && KIMLIK.test(istek)) {
     try { sessionStorage.setItem('in1_istek', istek); } catch (e) { /* depolama kapalı olabilir */ }
@@ -179,6 +284,93 @@
     sayac = setInterval(function () { if (kalan > 0) { kalan--; sureYaz(); } }, 1000);
   }
 
+  // ---- SAYFADA GİRİŞ VE ONAY ----
+  var kodHam = null;        // isteğin kodu (yoklamadan gelir); onay kapısı kodla çalışır
+  var mesgul = false;
+  function sonucYaz(metin) { el('sonuc').textContent = metin || ''; }
+  function kilitle(evet) {
+    mesgul = evet;
+    var dugmeler = ['google', 'izinVer', 'reddet', 'denemeGir'];
+    for (var n = 0; n < dugmeler.length; n++) el(dugmeler[n]).disabled = evet;
+  }
+  function supa(yol, govde) {
+    return fetch(SUPA + yol, {
+      method: govde === undefined ? 'GET' : 'POST', cache: 'no-store',
+      headers: { apikey: ACIK_ANAHTAR, Authorization: 'Bearer ' + oturum, 'Content-Type': 'application/json' },
+      body: govde === undefined ? undefined : JSON.stringify(govde)
+    });
+  }
+  // Oturum iş bitince kapatılır (yalnız bu oturum; telefondaki giriş etkilenmez). Cevabı beklenmez.
+  function oturumuKapat() {
+    if (!oturum) return;
+    try { supa('/auth/v1/logout?scope=local', {}); } catch (e) { /* önemli değil */ }
+    oturum = null;
+    el('onayBolumu').hidden = true;
+    el('girisBolumu').hidden = false;
+  }
+  function kapiSonucu(kod) {
+    if (kod === 'TAMAM') return N.verildi;
+    if (kod === 'PREMIUM_YOK') return N.premiumYok;
+    if (kod === 'OZELLIK_KAPALI') return N.kapali;
+    if (kod === 'BAGLANTI_DOLU') return N.dolu;
+    return N.olmadi;
+  }
+  function onayGonder(izinVer) {
+    if (mesgul || !oturum || !kodHam) return;
+    kilitle(true); sonucYaz(N.bekle);
+    var istekGovdesi = izinVer
+      ? supa('/rest/v1/rpc/dis_yz_istek_onayla_izinli', { p_kod: kodHam, p_izinler: isaretliler(el('izinler')) })
+      : supa('/rest/v1/rpc/dis_yz_istek_onayla', { p_kod: kodHam, p_izin: false });
+    istekGovdesi
+      .then(function (r) { return r.json().then(function (j) { return { tamam: r.ok, j: j }; }); })
+      .then(function (c) {
+        // Kapalı özellikte veritabanının bekçisi 403 + OZELLIK_KAPALI döner; işlev cevabı düz yazıdır ("TAMAM").
+        var kod = c.tamam && typeof c.j === 'string' ? c.j : (c.j && c.j.code === 'OZELLIK_KAPALI' ? 'OZELLIK_KAPALI' : 'HATA');
+        sonucYaz(izinVer || kod !== 'TAMAM' ? kapiSonucu(kod) : '');
+        oturumuKapat();
+        kilitle(false);
+        // Onay verildiyse dönüşü süren yoklama öğrenir (en çok 3 sn); ikinci bir yoklama başlatılmaz.
+        if (kod === 'TAMAM') el('girisBolumu').hidden = true;
+      })
+      .catch(function () { sonucYaz(N.olmadi); kilitle(false); });
+  }
+  el('google').addEventListener('click', function () {
+    if (mesgul) return;
+    location.assign(SUPA + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(SAYFA));
+  });
+  el('izinVer').addEventListener('click', function () { onayGonder(true); });
+  el('reddet').addEventListener('click', function () { onayGonder(false); });
+  el('denemeFormu').addEventListener('submit', function (olay) {
+    olay.preventDefault();
+    if (mesgul) return;
+    kilitle(true); sonucYaz(N.bekle);
+    fetch(PRIZ + '/deneme-giris', {
+      method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ i: istek, ad: el('denemeAdi').value, sifre: el('denemeSifresi').value, izinler: isaretliler(el('denemeIzinleri')) })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var kod = j && j.sonuc;
+        el('denemeSifresi').value = '';
+        sonucYaz(kod === 'TAMAM' ? N.verildi : kod === 'YANLIS' ? N.yanlis : kod === 'COK_DENEME' ? N.cokDeneme
+          : kod === 'OZELLIK_KAPALI' ? N.kapali : kod === 'ISTEK_GECERSIZ' ? M.sureDoldu : N.denemeKapali);
+        kilitle(false);
+      })
+      .catch(function () { sonucYaz(N.olmadi); kilitle(false); });
+  });
+  // Girişten dönüldüyse: kim olduğunu göster, izin kutularını aç.
+  if (girisHatasi) sonucYaz(N.girisOlmadi);
+  if (oturum) {
+    el('girisBolumu').hidden = true;
+    supa('/auth/v1/user')
+      .then(function (r) { if (!r.ok) throw new Error('oturum'); return r.json(); })
+      .then(function (k) {
+        el('kimlik').textContent = N.kimlik.replace('{e}', (k && k.email) || 'In1');
+        el('onayBolumu').hidden = false;
+      })
+      .catch(function () { oturum = null; el('girisBolumu').hidden = false; sonucYaz(N.girisOlmadi); });
+  }
+
   var hataSayisi = 0;
   var baslangic = Date.now();
   function yokla() {
@@ -191,6 +383,7 @@
         if (d.durum === 'BEKLIYOR' && /^[A-HJ-NP-Z2-9]{8}$/.test(d.kod || '')) {
           el('kim').textContent = M.istiyor(M.kim[d.kim] || M.kim.BILGISAYAR);
           el('kod').textContent = d.kod.slice(0, 4) + '-' + d.kod.slice(4);
+          kodHam = d.kod;
           el('bekleme').hidden = false;
           el('durum').textContent = '';
           sayaciKur(d.kalan);
