@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="How to connect Claude or ChatGPT to In1: what the assistant can read, what it can suggest, and how to disconnect.">
+<title>In1 — Connect your AI assistant</title>
+<!--
+  BELGE SAYFASI (14 Aralık 2026): Claude ve ChatGPT dizin başvurusunun istediği "herkese açık belge" — bağlantı ne yapar,
+  nasıl kurulur, neyi okur, nasıl kesilir. Ana sayfadan BAĞLANTI VERİLMEZ (özellik onaya kadar kullanıcıya kapalı; Ali Emre'nin
+  şartı); adresi yalnız başvuru formlarında ve sunucunun tanıtım belgesinde (giris.ts › BELGE_SAYFASI) geçer.
+  Araç listesi supabase/functions/yz-priz ile, izin adları connect.html › IZIN_ADLARI ile ELLE eşlenir.
+  KAYNAK: projectc/site/ — yayındaki kopya in1app-site deposu. Çerez yok, dış kaynak yok.
+-->
+<style>
+  :root { color-scheme: light; }
+  body { max-width: 560px; margin: 0 auto; padding: 48px 24px 56px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.55; color: #1f2328; background: #fff; }
+  .bas { text-align: center; }
+  svg { width: 96px; height: 96px; border-radius: 22px; border: 1px solid #e3e6ea; }
+  h1 { font-size: 1.5rem; line-height: 1.25; margin: 18px 0 6px; }
+  h2 { font-size: 1.1rem; margin: 30px 0 6px; color: #004E89; }
+  p, li { font-size: 1rem; margin: 0 0 10px; }
+  .soz { color: #57606a; font-size: 1.05rem; margin-bottom: 26px; }
+  ul { padding-inline-start: 20px; margin: 0 0 10px; }
+  a { color: #004E89; }
+  a.dugme { display: block; margin: 12px 0; padding: 15px 16px; border-radius: 14px; font-size: 1.05rem; font-weight: 600; text-decoration: none; color: #fff; background: #FF6B35; text-align: center; }
+  a.dugme.ikinci { background: #004E89; }
+  .alt { margin-top: 40px; padding-top: 16px; border-top: 1px solid #e3e6ea; font-size: 0.92rem; color: #57606a; text-align: center; }
+  .alt a { margin: 0 8px; }
+  table { border-collapse: collapse; width: 100%; margin: 0 0 12px; font-size: 0.95rem; }
+  td, th { text-align: start; vertical-align: top; padding: 7px 8px; border-bottom: 1px solid #e3e6ea; }
+  code { font-size: 0.9em; background: #f3f5f7; padding: 1px 5px; border-radius: 5px; }
+  ol { padding-inline-start: 22px; margin: 0 0 10px; }
+</style>
+</head>
+<body>
+<div class="bas">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="In1">
+  <rect width="1024" height="1024" fill="#FFFFFF"/>
+  <g transform="translate(512 512) scale(1.3) translate(-512 -512)" stroke-width="18" stroke-linejoin="round">
+    <polygon points="280,250 430,250 550,450 550,490 430,490 430,774 280,774" fill="#FF6B35" stroke="#FF6B35"/>
+    <polygon points="280,250 430,250 550,450 550,490 430,490 430,774 280,774" fill="#004E89" stroke="#004E89" transform="rotate(180 512 512)"/>
+  </g>
+</svg>
+<h1 data-tr="In1 — Yapay zekâ asistanını bağla">In1 — Connect your AI assistant</h1>
+<p class="soz" data-tr="Zaten kullandığın yapay zekâ asistanı, In1'deki antrenman ve beslenme özetlerini okuyup sana program, tarif ve öğün planı önerebilir.">The AI assistant you already use can read your In1 workout and nutrition summaries and suggest programs, recipes and meal plans.</p>
+</div>
+<h2 data-tr="Ne yapar">What it does</h2>
+<ul>
+<li data-tr="Yalnızca izin verdiğini okur. Sekiz özet vardır, sen açana kadar hepsi kapalıdır: beslenme bilgileri, besinlerin, antrenman özeti, hareket geçmişi, kas dağılımı, vücut ölçüleri, makro takibi, tariflerin."><strong>Reads only what you allow.</strong> Eight summaries, each off until you switch it on: nutrition info, your foods, workout summary, exercise history, muscle distribution, body measurements, macro tracking, your recipes.</li>
+<li data-tr="In1'de arama yapar. Hareket kütüphanesi ve besin listesi; böylece önerileri uygulamada var olan kayıtlarla kurulur."><strong>Looks things up in In1.</strong> The exercise library and the food list, so its suggestions use items that exist in the app.</li>
+<li data-tr="Öneri bırakır, kayıtlarını asla değiştirmez. Antrenman programı, tarif, öğün planı ya da makro hedefi, sen kabul edene kadar uygulamada bekler. Sen dokunmadan hiçbir şey eklenmez, değişmez, silinmez."><strong>Leaves suggestions, never changes your records.</strong> A workout program, a recipe, a meal plan or a macro target waits in the app until you accept it. Nothing is added, changed or deleted without your tap.</li>
+</ul>
+<h2 data-tr="Ne gerekir">What you need</h2>
+<ul>
+<li data-tr="iPhone ya da Android telefonunda In1 uygulaması ve bir In1 hesabı.">The In1 app on your iPhone or Android phone, with an In1 account.</li>
+<li data-tr="O hesapta In1 Premium.">In1 Premium on that account.</li>
+<li data-tr="Bağlantı destekleyen bir asistan (örneğin Claude ya da ChatGPT).">An assistant that supports connectors (for example Claude or ChatGPT).</li>
+</ul>
+<h2 data-tr="Nasıl bağlanır">How to connect</h2>
+<ol>
+<li data-tr-html="Asistanında bağlantılar ya da uygulamalar listesinde <strong>In1</strong>'i bul ve <strong>Bağlan</strong>'ı seç.">In your assistant, find <strong>In1</strong> in the list of connectors or apps and choose <strong>Connect</strong>.</li>
+<li data-tr="In1 sayfası açılır (in1app.net/connect). In1'de kullandığın Google hesabıyla giriş yap.">The In1 page opens (in1app.net/connect). Sign in with the Google account you use in In1.</li>
+<li data-tr-html="Asistanın okuyabileceği özetleri işaretle ve <strong>İzin ver</strong>'i seç. Hepsini kapalı bırakabilirsin.">Tick the summaries the assistant may read and choose <strong>Allow</strong>. You can leave all of them off.</li>
+<li data-tr="Asistanına geri dönersin. İzin verdiğin özetleri hazırlaması için In1 uygulamasını bir kez aç.">You return to your assistant. Open the In1 app once so it can prepare the summaries you allowed.</li>
+</ol>
+<p data-tr="In1 hesabını Apple ile açtıysan sayfada görünen kodu kullan: bağlantıyı onaylamak için kodu In1 uygulamasına gir.">If you created your In1 account with Apple, use the code shown on the page: enter it in the In1 app to approve the connection.</p>
+<h2 data-tr="Neler sorabilirsin">Things to ask</h2>
+<ul>
+<li data-tr="“In1'deki son dört haftalık antrenmanıma bak. Hangi kas gruplarını ihmal ediyorum?”">“Look at my last four weeks of training in In1. Which muscle groups am I neglecting?”</li>
+<li data-tr="“In1'deki hareketlerle 4 günlük üst/alt programı kur ve uygulamaya öneri olarak bırak.”">“Build me a 4-day upper/lower program with exercises from In1 and leave it in the app as a suggestion.”</li>
+<li data-tr="“In1'deki besinlerle yaklaşık 600 kcal'lik, yüksek proteinli bir akşam yemeği tarifi oluştur ve öneri olarak kaydet.”">“Create a high-protein dinner recipe from In1 foods, around 600 kcal, and save it as a suggestion.”</li>
+<li data-tr="“Bench press'im son üç ayda nasıl değişti?”">“How has my bench press changed over the last three months?”</li>
+</ul>
+<h2 data-tr="Araçlar">Tools</h2>
+<table>
+<tr><td><code>get_workout_summary</code></td><td data-tr="Antrenman özetini okur">Reads your workout summary</td></tr>
+<tr><td><code>get_exercise_history</code></td><td data-tr="Hareket hareket geçmişini okur">Reads your history per exercise</td></tr>
+<tr><td><code>get_muscle_split</code></td><td data-tr="Kas dağılımını okur">Reads your muscle distribution</td></tr>
+<tr><td><code>get_body_measurements</code></td><td data-tr="Vücut ölçüsü özetini okur">Reads your body measurement summary</td></tr>
+<tr><td><code>get_nutrition_profile</code></td><td data-tr="Beslenme bilgilerini okur">Reads your nutrition info</td></tr>
+<tr><td><code>get_macro_tracking</code></td><td data-tr="Makro takibini okur">Reads your macro tracking</td></tr>
+<tr><td><code>get_my_foods</code></td><td data-tr="Eklediğin besinleri okur">Reads the foods you added</td></tr>
+<tr><td><code>get_my_recipes</code></td><td data-tr="Tariflerini okur">Reads your recipes</td></tr>
+<tr><td><code>list_exercises</code></td><td data-tr="In1 hareket kütüphanesinde arar">Searches the In1 exercise library</td></tr>
+<tr><td><code>list_foods</code></td><td data-tr="In1 besin listesinde arar">Searches the In1 food list</td></tr>
+<tr><td><code>calculate_recipe</code></td><td data-tr="Bir tarifin makrolarını hesaplar (kaydetmez)">Calculates the macros of a recipe (saves nothing)</td></tr>
+<tr><td><code>calculate_program_balance</code></td><td data-tr="Bir programın haftalık kas dengesini hesaplar (kaydetmez)">Calculates the weekly muscle balance of a program (saves nothing)</td></tr>
+<tr><td><code>save_program_suggestion</code></td><td data-tr="Antrenman programı önerisi bırakır">Leaves a workout program suggestion</td></tr>
+<tr><td><code>save_recipe_suggestion</code></td><td data-tr="Tarif önerisi bırakır">Leaves a recipe suggestion</td></tr>
+<tr><td><code>save_meal_plan_suggestion</code></td><td data-tr="Öğün planı önerisi bırakır">Leaves a meal plan suggestion</td></tr>
+<tr><td><code>save_macro_target_suggestion</code></td><td data-tr="Makro hedefi önerisi bırakır">Leaves a macro target suggestion</td></tr>
+</table>
+<h2 data-tr="Verilerin">Your data</h2>
+<p><span data-tr="Asistanın okuduğu, onu sunan şirkete o şirketin kendi gizlilik politikasıyla gider. In1 konuşmanı görmez. Yemediğin olarak işaretlediğin besinler, gelişim fotoğrafların, e-posta adresin ve kayıtlarının tamamı asistana hiçbir zaman açılmaz. Ayrıntı: ">What the assistant reads is sent to the company that provides it, under that company's own privacy policy. In1 does not see your conversation. Foods you marked as ones you do not eat, your progress photos, your e-mail address and your full records are never available to the assistant. Details: </span><a href="https://in1destek-star.github.io/in1-gizlilik/en/#yz" data-tr-href="https://in1destek-star.github.io/in1-gizlilik/#yz" data-tr="gizlilik politikası, bölüm 3.8">privacy policy, section 3.8</a>.</p>
+<p data-tr="In1 tıbbi cihaz değildir; asistanın önerileri tıbbi tavsiye değildir.">In1 is not a medical device and the assistant's suggestions are not medical advice.</p>
+<h2 data-tr="Bağlantıyı kesmek">Disconnect</h2>
+<p data-tr="In1'i asistanının bağlantı ayarlarından kaldır ya da bağlantıyı In1 uygulamasından kes. Bağlantı In1'de kesildiğinde, kullandığı özetler en geç ertesi gün sunucumuzdan silinir. Bize yazarsan biz de kapatırız.">Remove In1 in your assistant's connector settings, or close the connection in the In1 app. Once a connection is closed in In1, the summaries it used are deleted from our server by the following day. You can also write to us and we will close it for you.</p>
+<h2 data-tr="Bir şey çalışmıyorsa">If something does not work</h2>
+<ul>
+<li data-tr="“Bu özellik bu hesapta kullanılamıyor”: giriş yaptığın hesapta etkin Premium yok ya da uygulamadakinden farklı bir hesapla giriş yaptın."><strong>“This feature is not available on this account”:</strong> the account you signed in with has no active Premium, or you signed in with a different account than the one in the app.</li>
+<li data-tr="Asistan bir özetin boş ya da izinsiz olduğunu söylüyor: o özeti aç, sonra hazırlaması için In1 uygulamasını bir kez aç."><strong>The assistant says a summary is empty or not allowed:</strong> switch that summary on, then open the In1 app once so it can prepare it.</li>
+<li data-tr="Öneri reddedildi: aynı anda en çok 5 öneri bekleyebilir; uygulamada birini kabul et ya da sil, sonra yeniden iste."><strong>A suggestion was rejected:</strong> up to 5 suggestions can wait at a time; accept or delete one in the app and ask again.</li>
+<li data-tr="Başka bir şey: in1destek@gmail.com"><strong>Anything else:</strong> in1destek@gmail.com</li>
+</ul>
+<div class="alt">
+  <a href="/" data-tr="Ana sayfa">Home</a>
+  <a href="/support" data-tr="Destek">Support</a>
+  <a href="https://in1destek-star.github.io/in1-gizlilik/en/" data-tr-href="https://in1destek-star.github.io/in1-gizlilik/" data-tr="Gizlilik">Privacy</a>
+  <a href="https://in1destek-star.github.io/in1-gizlilik/en/terms.html" data-tr-href="https://in1destek-star.github.io/in1-gizlilik/kosullar.html" data-tr="Koşullar">Terms</a>
+</div>
+<script>
+  // DİL: sayfa İngilizce yazılıdır; tarayıcı Türkçeyse data-tr taşıyan her parça Türkçesiyle değişir (adresler dahil).
+  (function () {
+    if ((navigator.language || '').toLowerCase().indexOf('tr') !== 0) return;
+    document.documentElement.lang = 'tr';
+    document.querySelectorAll('[data-tr]').forEach(function (e) { e.textContent = e.getAttribute('data-tr'); });
+    document.querySelectorAll('[data-tr-html]').forEach(function (e) { e.innerHTML = e.getAttribute('data-tr-html'); });
+    document.querySelectorAll('[data-tr-href]').forEach(function (e) { e.href = e.getAttribute('data-tr-href'); });
+  })();
+</script>
+</body>
+</html>
