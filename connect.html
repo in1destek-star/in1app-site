@@ -184,8 +184,9 @@
     sure: function (s) { return Y.sure.replace('{s}', s); },
     uyari: Y.uyari, bilgi: Y.bilgi, donuyor: Y.donuyor, sureDoldu: Y.sureDoldu, bitti: Y.bitti, yok: Y.yok,
     hata: Y.hata, agYok: Y.agYok, gizlilik: Y.gizlilik,
-    // Gizlilik Politikası iki dilde yayında: Türkçe (asıl) ve İngilizce (çeviri).
-    gizlilikAdresi: DIL === 'tr' ? 'https://in1destek-star.github.io/in1-gizlilik/' : 'https://in1destek-star.github.io/in1-gizlilik/en/'
+    // Gizlilik Politikası her dilde (14 Aralık 2026; Türkçe asıl, öbürleri çeviri): klasör uygulamanın
+    // gizlilikAdresi'yle aynı kuraldan — pt Portekiz, zh Geleneksel Çince (uygulamadaki tek Çince).
+    gizlilikAdresi: 'https://in1destek-star.github.io/in1-gizlilik/' + (DIL === 'tr' ? '' : ({ pt: 'pt-pt', zh: 'zh-tw' }[DIL] || DIL) + '/')
   };
 
   var N = YENI[DIL] || YENI.en;
