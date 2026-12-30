@@ -372,7 +372,10 @@
   }
   el('google').addEventListener('click', function () {
     if (mesgul) return;
-    location.assign(SUPA + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(SAYFA));
+    // HESAP HER SEFERİNDE SEÇTİRİLİR (30 Aralık 2026, Ali Emre'nin denemesi): tarayıcıda tek Google hesabı girişliyken Google
+    // sormadan o hesapla giriyordu — In1'e başka hesapla kayıtlı kişi yanlış hesapla girip "Premium ister" cevabını alıyor,
+    // hesabı değiştirecek yer de bulamıyordu. prompt=select_account'u Supabase Google'a aynen iletir (canlıda ölçüldü).
+    location.assign(SUPA + '/auth/v1/authorize?provider=google&prompt=select_account&redirect_to=' + encodeURIComponent(SAYFA));
   });
   el('izinVer').addEventListener('click', function () { onayGonder(true); });
   el('reddet').addEventListener('click', function () { onayGonder(false); });
