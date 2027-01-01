@@ -47,12 +47,12 @@
   </g>
 </svg>
 <h1 data-tr="In1 — Yapay zekâ asistanını bağla">In1 — Connect your AI assistant</h1>
-<p class="soz" data-tr="Zaten kullandığın yapay zekâ asistanı, In1'deki antrenman ve beslenme özetlerini okuyup sana program, tarif ve öğün planı önerebilecek.">The AI assistant you already use will be able to read your In1 workout and nutrition summaries and suggest programs, recipes and meal plans.</p>
+<p class="soz" data-tr="Zaten kullandığın yapay zekâ asistanı, In1'deki hareketler ve besinlerle sana program, tarif ve öğün planı önerebilecek.">The AI assistant you already use will be able to suggest programs, recipes and meal plans built from the exercises and foods in In1.</p>
 <p><strong data-tr="Bu özellik henüz kullanıma açık değil. Bu sayfa, açıldığında nasıl çalışacağını anlatır.">This feature is not open to users yet. This page describes how it will work when it opens.</strong></p>
 </div>
 <h2 data-tr="Ne yapar">What it does</h2>
 <ul>
-<li data-tr="Yalnızca izin verdiğini okur. Sekiz özet vardır, sen açana kadar hepsi kapalıdır: beslenme bilgileri, besinlerin, antrenman özeti, hareket geçmişi, kas dağılımı, vücut ölçüleri, makro takibi, tariflerin."><strong>Reads only what you allow.</strong> Eight summaries, each off until you switch it on: nutrition info, your foods, workout summary, exercise history, muscle distribution, body measurements, macro tracking, your recipes.</li>
+<li data-tr="Kayıtlarını görmez. Antrenmanların, öğünlerin, ölçülerin, tariflerin ve eklediğin besinler telefonunda kalır; In1 bunları asistanla paylaşmaz. Bilmesini istediğin bir şey varsa ona sohbette sen söylersin."><strong>Does not see your records.</strong> Your workouts, meals, measurements, recipes and the foods you added stay on your phone; In1 does not share them with the assistant. If you want it to know something, tell it in your conversation.</li>
 <li data-tr="In1'de arama yapar. Hareket kütüphanesi ve besin listesi; böylece önerileri uygulamada var olan kayıtlarla kurulur."><strong>Looks things up in In1.</strong> The exercise library and the food list, so its suggestions use items that exist in the app.</li>
 <li data-tr="Öneri bırakır, kayıtlarını asla değiştirmez. Antrenman programı, tarif, öğün planı ya da makro hedefi, sen kabul edene kadar uygulamada bekler. Sen dokunmadan kayıtlarına hiçbir şey eklenmez, kayıtların değişmez, silinmez."><strong>Leaves suggestions, never changes your records.</strong> A workout program, a recipe, a meal plan or a macro target waits in the app until you accept it. None of your records is added, changed or deleted without your tap.</li>
 </ul>
@@ -66,27 +66,25 @@
 <ol>
 <li data-tr-html="Asistanında bağlantılar ya da uygulamalar listesinde <strong>In1</strong>'i bul ve <strong>Bağlan</strong>'ı seç.">In your assistant, find <strong>In1</strong> in the list of connectors or apps and choose <strong>Connect</strong>.</li>
 <li data-tr="In1 sayfası açılır (in1app.net/connect). In1'de kullandığın Google hesabıyla giriş yap.">The In1 page opens (in1app.net/connect). Sign in with the Google account you use in In1.</li>
-<li data-tr-html="Asistanın okuyabileceği özetleri işaretle ve <strong>İzin ver</strong>'i seç. Hepsini kapalı bırakabilirsin.">Tick the summaries the assistant may read and choose <strong>Allow</strong>. You can leave all of them off.</li>
-<li data-tr="Asistanına geri dönersin. Sonra In1 uygulamasında YZ antrenör bölümünü bir kez aç ki telefonun izin verdiğin özetleri hazırlasın.">You return to your assistant. Then open AI coach in the In1 app once, so your phone can prepare the summaries you allowed.</li>
+<li data-tr-html="<strong>İzin ver</strong>'i seç.">Choose <strong>Allow</strong>.</li>
+<li data-tr="Asistanına geri dönersin. Önerileri In1 uygulamasında YZ antrenör bölümünde bulursun.">You return to your assistant. Its suggestions appear under AI coach in the In1 app.</li>
 </ol>
 <p data-tr="In1 hesabını Apple ile açtıysan sayfada görünen kodu kullan: bağlantıyı onaylamak için kodu In1 uygulamasına gir.">If you created your In1 account with Apple, use the code shown on the page: enter it in the In1 app to approve the connection.</p>
 <h2 data-tr="Neler sorabilirsin">Things to ask</h2>
 <ul>
-<li data-tr="“In1'deki son dört haftalık antrenmanıma bak. Hangi kas gruplarını ihmal ediyorum?”">“Look at my last four weeks of training in In1. Which muscle groups am I neglecting?”</li>
 <li data-tr="“In1'deki hareketlerle 4 günlük üst/alt programı kur ve uygulamaya öneri olarak bırak.”">“Build me a 4-day upper/lower program with exercises from In1 and leave it in the app as a suggestion.”</li>
 <li data-tr="“In1'deki besinlerle yaklaşık 600 kcal'lik, yüksek proteinli bir akşam yemeği tarifi oluştur ve öneri olarak kaydet.”">“Create a high-protein dinner recipe from In1 foods, around 600 kcal, and save it as a suggestion.”</li>
-<li data-tr="“Bench press'im son iki ayda nasıl değişti?”">“How has my bench press changed over the last two months?”</li>
 </ul>
 <h2 data-tr="Araçlar">Tools</h2>
 <table>
-<tr><td><code>get_workout_summary</code></td><td data-tr="Antrenman özetini okur">Reads your workout summary</td></tr>
-<tr><td><code>get_exercise_history</code></td><td data-tr="Hareket hareket geçmişini okur">Reads your history per exercise</td></tr>
-<tr><td><code>get_muscle_split</code></td><td data-tr="Kas dağılımını okur">Reads your muscle distribution</td></tr>
-<tr><td><code>get_body_measurements</code></td><td data-tr="Vücut ölçüsü özetini okur">Reads your body measurement summary</td></tr>
-<tr><td><code>get_nutrition_profile</code></td><td data-tr="Beslenme bilgilerini okur">Reads your nutrition info</td></tr>
-<tr><td><code>get_macro_tracking</code></td><td data-tr="Makro takibini okur">Reads your macro tracking</td></tr>
-<tr><td><code>get_my_foods</code></td><td data-tr="Eklediğin besinleri okur">Reads the foods you added</td></tr>
-<tr><td><code>get_my_recipes</code></td><td data-tr="Tariflerini okur">Reads your recipes</td></tr>
+<tr><td><code>get_workout_summary</code></td><td data-tr="Kayıt döndürmez: bu bilginin telefonunda kaldığını söyler">Returns no records: says this information stays on your phone</td></tr>
+<tr><td><code>get_exercise_history</code></td><td data-tr="Kayıt döndürmez: bu bilginin telefonunda kaldığını söyler">Returns no records: says this information stays on your phone</td></tr>
+<tr><td><code>get_muscle_split</code></td><td data-tr="Kayıt döndürmez: bu bilginin telefonunda kaldığını söyler">Returns no records: says this information stays on your phone</td></tr>
+<tr><td><code>get_body_measurements</code></td><td data-tr="Kayıt döndürmez: bu bilginin telefonunda kaldığını söyler">Returns no records: says this information stays on your phone</td></tr>
+<tr><td><code>get_nutrition_profile</code></td><td data-tr="Kayıt döndürmez: bu bilginin telefonunda kaldığını söyler">Returns no records: says this information stays on your phone</td></tr>
+<tr><td><code>get_macro_tracking</code></td><td data-tr="Kayıt döndürmez: bu bilginin telefonunda kaldığını söyler">Returns no records: says this information stays on your phone</td></tr>
+<tr><td><code>get_my_foods</code></td><td data-tr="Kayıt döndürmez: bu bilginin telefonunda kaldığını söyler">Returns no records: says this information stays on your phone</td></tr>
+<tr><td><code>get_my_recipes</code></td><td data-tr="Kayıt döndürmez: bu bilginin telefonunda kaldığını söyler">Returns no records: says this information stays on your phone</td></tr>
 <tr><td><code>list_exercises</code></td><td data-tr="In1 hareket kütüphanesinde arar">Searches the In1 exercise library</td></tr>
 <tr><td><code>list_foods</code></td><td data-tr="In1 besin listesinde arar">Searches the In1 food list</td></tr>
 <tr><td><code>calculate_recipe</code></td><td data-tr="Bir tarifin makrolarını hesaplar (kaydetmez)">Calculates the macros of a recipe (saves nothing)</td></tr>
@@ -96,14 +94,14 @@
 <tr><td><code>save_macro_target_suggestion</code></td><td data-tr="Makro hedefi önerisi bırakır">Leaves a macro target suggestion</td></tr>
 </table>
 <h2 data-tr="Verilerin">Your data</h2>
-<p><span data-tr="Asistanın okuduğu, onu sunan şirkete o şirketin kendi gizlilik politikasıyla gider. In1 konuşmanı görmez. Yemediğin olarak işaretlediğin besinler, gelişim fotoğrafların, e-posta adresin ve kayıtlarının tamamı asistana hiçbir zaman açılmaz. Ayrıntı: ">What the assistant reads is sent to the company that provides it, under that company's own privacy policy. In1 does not see your conversation. Foods you marked as ones you do not eat, your progress photos, your e-mail address and your full records are never available to the assistant. Details: </span><a href="https://legal.in1app.net/en/ai-connection.html" data-tr-href="https://legal.in1app.net/yapay-zeka-baglantisi.html" data-tr="yapay zekâ bağlantısı ve verilerin">AI connection and your data</a>.</p>
+<p><span data-tr="In1 kayıtlarını asistana vermez. Asistana yazdıkların ve bıraktığı öneriler, onu sunan şirketin kendi gizlilik politikasına bağlıdır; In1 konuşmanı görmez. Bekleyen öneri, sen kabul edene, silene ya da süresi dolana kadar sunucumuzda durur. Ayrıntı: ">In1 does not give your records to the assistant. What you write to the assistant, and the suggestions it makes, are handled under the privacy policy of the company that provides it; In1 does not see your conversation. A waiting suggestion stays on our server until you accept it, delete it or it expires. Details: </span><a href="https://legal.in1app.net/en/ai-connection.html" data-tr-href="https://legal.in1app.net/yapay-zeka-baglantisi.html" data-tr="yapay zekâ bağlantısı ve verilerin">AI connection and your data</a>.</p>
 <p data-tr="In1 tıbbi cihaz değildir; asistanın önerileri tıbbi tavsiye değildir.">In1 is not a medical device and the assistant's suggestions are not medical advice.</p>
 <h2 data-tr="Bağlantıyı kesmek">Disconnect</h2>
-<p data-tr="Bağlantıyı In1 uygulamasından kes: yalnız o bağlantının kullandığı özetler sunucumuzdan hemen silinir. In1'i yalnızca asistanının ayarlarından kaldırırsan asistan okumayı bırakır ama bize haber gelmez; bağlantı, sen In1'de kesene ya da süresi dolana kadar (asistanın erişimini son yenilediği günden 60 gün sonra) açık kalır. Bize yazarsan biz de kapatırız.">Close the connection in the In1 app: the summaries only that connection used are deleted from our server at once. If you only remove In1 in your assistant's own settings, the assistant stops reading but we are not told; the connection then stays open until you close it in In1 or until it expires, 60 days after the assistant last renewed its access. You can also write to us and we will close it for you.</p>
+<p data-tr="Bağlantıyı In1 uygulamasından kes. In1'i yalnızca asistanının ayarlarından kaldırırsan bize haber gelmez; bağlantı, sen In1'de kesene ya da süresi dolana kadar (asistanın erişimini son yenilediği günden 60 gün sonra) açık kalır. Bize yazarsan biz de kapatırız.">Close the connection in the In1 app. If you only remove In1 in your assistant's own settings, we are not told; the connection then stays open until you close it in In1 or until it expires, 60 days after the assistant last renewed its access. You can also write to us and we will close it for you.</p>
 <h2 data-tr="Bir şey çalışmıyorsa">If something does not work</h2>
 <ul>
 <li data-tr="“Bu özellik bu In1 hesabında şu an kullanılamıyor”: giriş yaptığın hesapta etkin Premium yok ya da uygulamadakinden farklı bir hesapla giriş yaptın."><strong>“This feature is not available on this In1 account right now”:</strong> the account you signed in with has no active Premium, or you signed in with a different account than the one in the app.</li>
-<li data-tr="Asistan bir özetin boş ya da izinsiz olduğunu söylüyor: o özeti aç, sonra hazırlaması için In1 uygulamasında YZ antrenör bölümünü bir kez aç."><strong>The assistant says a summary is empty or not allowed:</strong> switch that summary on, then open AI coach in the In1 app once so it can prepare it.</li>
+<li data-tr="Asistan kayıtlarına ulaşamadığını söylüyor: bu beklenen davranış, kayıtların telefonunda kalır."><strong>The assistant says it cannot read your records:</strong> this is expected, your records stay on your phone.</li>
 <li data-tr="Öneri reddedildi: aynı anda en çok 5 program, 10 tarif ve 3 öğün planı bekleyebilir; yeni makro hedefi bekleyenin yerine geçer. Uygulamada birini kabul et ya da sil, sonra yeniden iste."><strong>A suggestion was rejected:</strong> up to 5 programs, 10 recipes and 3 meal plans can wait at a time, and a new macro target replaces the one that is waiting. Accept or delete one in the app and ask again.</li>
 <li data-tr="Başka bir şey: in1destek@gmail.com"><strong>Anything else:</strong> in1destek@gmail.com</li>
 </ul>
